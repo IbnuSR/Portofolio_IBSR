@@ -1,0 +1,19 @@
+# Security & Performance
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Block direct access to backend & data folders
+    RewriteRule ^backend/ - [F,L]
+    RewriteRule ^data/ - [F,L]
+</IfModule>
+
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value display_errors 0
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
