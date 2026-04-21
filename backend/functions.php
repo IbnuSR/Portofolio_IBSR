@@ -1,5 +1,8 @@
 <?php
-// backend/functions.php - Helper Functions
+/**
+ * HELPER FUNCTIONS
+ * Fungsi-fungsi yang sering digunakan
+ */
 
 // Sanitize output (Anti-XSS)
 function e($str) {
@@ -37,7 +40,7 @@ function getVisitorCount() {
     return $count;
 }
 
-// Format number with thousand separator (Indonesian style)
+// Format number with thousand separator
 function formatNumber($num) {
     return number_format($num, 0, ',', '.');
 }

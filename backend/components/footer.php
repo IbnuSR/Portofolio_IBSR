@@ -1,5 +1,4 @@
 <?php
-// backend/components/footer.php
 $config = require __DIR__ . '/../config.php';
 ?>
         <!-- Visitor Counter -->
@@ -7,12 +6,13 @@ $config = require __DIR__ . '/../config.php';
 
         <!-- Footer -->
         <footer>
-            <div class="socials">
-                <a href="<?= e($config['social']['github']) ?>" class="s-link" aria-label="GitHub" target="_blank">🐙</a>
-                <a href="<?= e($config['social']['linkedin']) ?>" class="s-link" aria-label="LinkedIn" target="_blank">💼</a>
-                <a href="<?= e($config['social']['instagram']) ?>" class="s-link" aria-label="Instagram" target="_blank">📷</a>
+            <div class="social-links">
+                <a href="<?= e($config['social']['github']) ?>" class="social-link" aria-label="GitHub" target="_blank">🐙</a>
+                <a href="<?= e($config['social']['linkedin']) ?>" class="social-link" aria-label="LinkedIn" target="_blank">💼</a>
+                <a href="<?= e($config['social']['instagram']) ?>" class="social-link" aria-label="Instagram" target="_blank">📷</a>
+                <a href="<?= e($config['social']['twitter']) ?>" class="social-link" aria-label="Twitter" target="_blank">🐦</a>
             </div>
-            <p>© <?= date('Y') ?> <?= e($config['personal']['name']) ?>. Dibuat dengan ❤️ dan ☕</p>
+            <p>© <?= date('Y'); ?> <?= e($config['personal']['name']) ?>. Dibuat dengan ❤️ dan ☕</p>
         </footer>
     </div>
 

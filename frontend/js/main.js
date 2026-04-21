@@ -1,29 +1,30 @@
-// frontend/js/main.js
+/**
+ * 🎨 PORTOFOLIO MAIN SCRIPT
+ * Space Cosmic Theme - Blue/Cyan/Purple
+ */
 
-// === CONFIG ===
-const API_BASE = 'backend/api/';
-
-// === LOADER ===
+// === 🔄 LOADER ===
 window.addEventListener('load', () => {
     setTimeout(() => {
         document.getElementById('loader')?.classList.add('hidden');
     }, 600);
 });
 
-// === CUSTOM CURSOR ===
+// === 🖱️ CUSTOM CURSOR ===
 const cursor = document.getElementById('cursor');
 if (cursor) {
     document.addEventListener('mousemove', (e) => {
         cursor.style.left = e.clientX - 10 + 'px';
         cursor.style.top = e.clientY - 10 + 'px';
     });
+    
     document.querySelectorAll('a, button, .project-card, .skill-card').forEach(el => {
         el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
         el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
     });
 }
 
-// === TYPEWRITER EFFECT ===
+// === ⌨️ TYPEWRITER HERO (Nama/Role) ===
 const words = ['Developer', 'Designer', 'Creator', 'Innovator'];
 let wIdx = 0, cIdx = 0, isDeleting = false;
 const typeEl = document.getElementById('typewriter');
@@ -47,96 +48,90 @@ function typeLoop() {
 }
 typeLoop();
 
-// === NAVBAR SCROLL ===
+// === 📜 NAVBAR SCROLL EFFECT ===
 const nav = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
-    nav?.classList.toggle('scrolled', window.scrollY > 50);
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 50);
 });
 
-// === HAMBURGER MENU ===
+// === ☰ HAMBURGER MENU ===
 const hamburger = document.getElementById('hamburger');
 const navLinks = document.getElementById('navLinks');
-hamburger?.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    navLinks?.classList.toggle('open');
-});
-navLinks?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    hamburger?.classList.remove('active');
-    navLinks?.classList.remove('open');
-}));
 
-// === SCROLL REVEAL ===
+if (hamburger && navLinks) {
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navLinks.classList.remove('open');
+        });
+    });
+}
+
+// === ✨ SCROLL REVEAL ANIMATION ===
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             entry.target.classList.add('active');
-            const fill = entry.target.querySelector('.skill-fill');
-            if (fill) {
-                setTimeout(() => {
-                    fill.style.width = fill.dataset.width + '%';
-                }, 200);
-            }
+            const fill = entry.target.querySelector('.skill-bar-fill');
+            if (fill) fill.style.width = fill.dataset.width + '%';
         }
     });
 }, { threshold: 0.1 });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// === 3D TILT EFFECT ===
-document.querySelectorAll('.tilt').forEach(card => {
+// === 🎲 3D TILT EFFECT ON CARDS ===
+document.querySelectorAll('.tilt-card, .tilt').forEach(card => {
     card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left - rect.width/2) / 12;
-        const y = (e.clientY - rect.top - rect.height/2) / 12;
-        card.style.transform = `perspective(1000px) rotateX(${-y}deg) rotateY(${x}deg) translateY(-8px)`;
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 15;
+        const rotateY = (centerX - x) / 15;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
     });
     card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
     });
 });
 
-// === CONTACT FORM ===
+// === 📤 CONTACT FORM SUBMIT ===
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = contactForm.querySelector('button[type="submit"]');
-        const formMessage = document.getElementById('formMessage');
         const originalText = btn.innerHTML;
         
         btn.disabled = true;
         btn.innerHTML = '⏳ Mengirim...';
-        formMessage.className = 'form-message';
-        formMessage.textContent = '';
         
         try {
             const formData = new FormData(contactForm);
-            const res = await fetch(API_BASE + 'send_message.php', {
-                method: 'POST', body: formData
-            });
+            const res = await fetch('backend/api/send_message.php', { method: 'POST', body: formData });
             const data = await res.json();
             
             if (data.success) {
-                formMessage.classList.add('success');
-                formMessage.textContent = data.message;
+                alert('Pesan berhasil dikirim! 🎉');
                 contactForm.reset();
             } else {
-                throw new Error(data.errors?.join(', ') || 'Gagal mengirim');
+                alert('Gagal mengirim pesan.');
             }
         } catch (err) {
-            formMessage.classList.add('error');
-            formMessage.textContent = 'Error: ' + err.message;
+            console.error(err);
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalText;
-            setTimeout(() => {
-                formMessage.className = 'form-message';
-                formMessage.textContent = '';
-            }, 5000);
         }
     });
 }
 
-// === THREE.JS 3D BACKGROUND ===
+// === 🌌 THREE.JS 3D BACKGROUND ===
 const canvas = document.getElementById('three-canvas');
 if (canvas) {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -153,37 +148,24 @@ if (canvas) {
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
 
-    // Cari bagian ini di main.js dan ganti dengan kode di bawah:
     for (let i = 0; i < particleCount; i++) {
-    // ... posisi partikel sama ...
-    
-    // Di dalam loop for particleCount:
-    for (let i = 0; i < particleCount; i++) {
-    positions[i*3] = (Math.random() - 0.5) * 80;
-    positions[i*3+1] = (Math.random() - 0.5) * 80;
-    positions[i*3+2] = (Math.random() - 0.5) * 80;
-    
-    // Warna: Blue, Cyan, atau Purple
-    const colorChoice = Math.random();
-    if (colorChoice < 0.33) {
-        // Blue: #3b82f6
-        colors[i*3] = 0.23; colors[i*3+1] = 0.51; colors[i*3+2] = 0.96;
-    } else if (colorChoice < 0.66) {
-        // Cyan: #06b6d4
-        colors[i*3] = 0.02; colors[i*3+1] = 0.71; colors[i*3+2] = 0.83;
-    } else {
-        // Purple: #8b5cf6
-        colors[i*3] = 0.55; colors[i*3+1] = 0.36; colors[i*3+2] = 0.96;
+        positions[i*3] = (Math.random() - 0.5) * 80;
+        positions[i*3+1] = (Math.random() - 0.5) * 80;
+        positions[i*3+2] = (Math.random() - 0.5) * 80;
+        
+        // Colors: Purple/Teal theme
+        if (Math.random() < 0.5) {
+            colors[i*3] = 0.42; colors[i*3+1] = 0.36; colors[i*3+2] = 0.91; // Purple
+        } else {
+            colors[i*3] = 0; colors[i*3+1] = 0.81; colors[i*3+2] = 0.79; // Teal
+        }
     }
-}
-}
 
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     const particleMat = new THREE.PointsMaterial({
-        size: 0.15, vertexColors: true, transparent: true,
-        opacity: 0.85, blending: THREE.AdditiveBlending
+        size: 0.15, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending
     });
 
     const particles = new THREE.Points(particleGeo, particleMat);
@@ -200,13 +182,10 @@ if (canvas) {
     for (let i = 0; i < 12; i++) {
         const geo = geometries[Math.floor(Math.random() * geometries.length)];
         const mat = new THREE.MeshBasicMaterial({
-            color: new THREE.Color(0, 1, 0.5),
-            wireframe: true, transparent: true, opacity: 0.12
+            color: new THREE.Color(0, 1, 0.5), wireframe: true, transparent: true, opacity: 0.12
         });
         const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(
-            (Math.random()-0.5)*50, (Math.random()-0.5)*50, (Math.random()-0.5)*30
-        );
+        mesh.position.set((Math.random()-0.5)*50, (Math.random()-0.5)*50, (Math.random()-0.5)*30);
         mesh.scale.setScalar(Math.random() * 2 + 0.5);
         mesh.userData = { rotSpeed: { x: (Math.random()-0.5)*0.008, y: (Math.random()-0.5)*0.008 } };
         shapes.push(mesh);
@@ -220,6 +199,7 @@ if (canvas) {
         mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
     });
 
+    // Animation loop
     function animate() {
         requestAnimationFrame(animate);
         const elapsed = Date.now() * 0.001;
@@ -229,7 +209,6 @@ if (canvas) {
         camera.position.y = -targetY * 4;
         camera.lookAt(scene.position);
         particles.rotation.y = elapsed * 0.025;
-        particles.rotation.x = elapsed * 0.01;
         shapes.forEach(shape => {
             shape.rotation.x += shape.userData.rotSpeed.x;
             shape.rotation.y += shape.userData.rotSpeed.y;
@@ -238,6 +217,7 @@ if (canvas) {
     }
     animate();
 
+    // Resize handler
     window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
@@ -245,13 +225,96 @@ if (canvas) {
     });
 }
 
-// === SMOOTH SCROLL ===
+// === 🔗 SMOOTH SCROLL FOR ANCHOR LINKS ===
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 });
+
+// === 🖼️ ABOUT SECTION - TYPEWRITER ANIMATION ===
+// Trigger saat wrapper di-hover (menggunakan CSS untuk show/hide)
+const aboutWrapper = document.querySelector('.about-hover-wrapper');
+if (aboutWrapper) {
+    const titleEl = document.getElementById('typewriterTitle');
+    const bioEl = document.getElementById('typewriterBio');
+    const infoGrid = document.getElementById('infoGrid');
+    const cvBtn = document.getElementById('cvBtn');
+    
+    let typewriterTimers = [];
+    let isAnimating = false;
+
+    const profileData = {
+        title: "Developer & Designer Kreatif",
+        bio: "Saya membangun website dan aplikasi yang cepat, aman, dan user-friendly. Fokus pada solusi digital yang memberikan nilai nyata bagi bisnis Anda."
+    };
+
+    // Fungsi typewriter
+    function typeText(element, text, speed, callback) {
+        let i = 0;
+        element.textContent = ''; // Reset
+        
+        function type() {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+                typewriterTimers.push(setTimeout(type, speed));
+            } else if (callback) {
+                callback();
+            }
+        }
+        type();
+    }
+
+    // Reset animasi
+    function resetAnimation() {
+        typewriterTimers.forEach(clearTimeout);
+        typewriterTimers = [];
+        if (titleEl) titleEl.textContent = '';
+        if (bioEl) bioEl.textContent = '';
+        if (infoGrid) {
+            const cards = infoGrid.querySelectorAll('.info-card');
+            cards.forEach(card => card.classList.remove('show'));
+        }
+        if (cvBtn) cvBtn.classList.remove('show');
+        isAnimating = false;
+    }
+
+    // Start animation
+    function startAnimation() {
+        if (isAnimating) return;
+        isAnimating = true;
+        
+        // 1. Ketik judul
+        if (titleEl) {
+            typeText(titleEl, profileData.title, 50, () => {
+                // 2. Ketik bio
+                if (bioEl) {
+                    typeText(bioEl, profileData.bio, 20, () => {
+                        // 3. Munculkan info card satu-satu
+                        if (infoGrid) {
+                            const cards = infoGrid.querySelectorAll('.info-card');
+                            cards.forEach((card, idx) => {
+                                typewriterTimers.push(setTimeout(() => {
+                                    card.classList.add('show');
+                                }, idx * 150));
+                            });
+                            // 4. Munculkan tombol CV
+                            if (cvBtn) {
+                                typewriterTimers.push(setTimeout(() => {
+                                    cvBtn.classList.add('show');
+                                }, cards.length * 150 + 200));
+                            }
+                        }
+                    });
+                }
+            });
+        }
+    }
+
+    // Event listeners
+    aboutWrapper.addEventListener('mouseenter', startAnimation);
+    aboutWrapper.addEventListener('mouseleave', resetAnimation);
+}
